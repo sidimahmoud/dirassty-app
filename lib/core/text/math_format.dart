@@ -141,3 +141,33 @@ String cleanMathForDisplay(String text) {
 
   return out;
 }
+
+/// A piece of text: plain, inline LaTeX (`$…$`) or display LaTeX (`$$…$$`).
+enum MathPartKind { text, inline, display }
+
+typedef MathPart = ({MathPartKind kind, String value});
+
+/// Splits AI text into plain text and LaTeX math, for [MathText] — same
+/// rules as `splitMath` in packages/shared/src/lib/mathFormat.ts: `$$…$$`
+/// = display, `$…$` = inline (one line), a lone `$` stays text.
+List<MathPart> splitMath(String text) {
+  final List<MathPart> out = [];
+  if (text.isEmpty) return out;
+  final RegExp re = RegExp(r'\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$');
+  int last = 0;
+  for (final RegExpMatch m in re.allMatches(text)) {
+    if (m.start > last) {
+      out.add((kind: MathPartKind.text, value: text.substring(last, m.start)));
+    }
+    if (m.group(1) != null) {
+      out.add((kind: MathPartKind.display, value: m.group(1)!.trim()));
+    } else {
+      out.add((kind: MathPartKind.inline, value: m.group(2)!.trim()));
+    }
+    last = m.end;
+  }
+  if (last < text.length) {
+    out.add((kind: MathPartKind.text, value: text.substring(last)));
+  }
+  return out;
+}

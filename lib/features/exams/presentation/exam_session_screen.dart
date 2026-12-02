@@ -10,6 +10,7 @@ import '../../../core/text/math_format.dart';
 import '../../../core/theme/dirassty_theme.dart';
 import '../../../core/widgets/diagram_view.dart';
 import '../../../core/widgets/dirassty/dirassty_widgets.dart';
+import '../../../core/widgets/math_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../student/application/student_providers.dart';
 import '../application/exam_providers.dart';
@@ -236,8 +237,8 @@ class _ActiveViewState extends ConsumerState<_ActiveView> {
                       Text(q.lessonTitle.toUpperCase(), style: type.label),
                       const SizedBox(height: DirasstySpace.sm),
                     ],
-                    Text(
-                      cleanMathForDisplay(q.body.question),
+                    MathText(
+                      q.body.question,
                       style:
                           type.titleSmall.copyWith(fontSize: 22, height: 1.3),
                     ),
@@ -468,8 +469,8 @@ class _RadioOption extends StatelessWidget {
                   ),
                   const SizedBox(width: DirasstySpace.md),
                   Expanded(
-                    child: Text(
-                      cleanMathForDisplay(label),
+                    child: MathText(
+                      label,
                       style: context.dirasstyType.body.copyWith(
                         fontWeight:
                             selected ? FontWeight.w600 : FontWeight.w400,
@@ -736,8 +737,8 @@ class _ResultsView extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        cleanMathForDisplay(q.body.question),
+                      MathText(
+                        q.body.question,
                         style: type.subheading,
                       ),
                       const SizedBox(height: DirasstySpace.sm),
@@ -761,8 +762,8 @@ class _ResultsView extends ConsumerWidget {
                       ),
                       if (q.body.explanation.isNotEmpty) ...[
                         const SizedBox(height: DirasstySpace.sm),
-                        Text(
-                          cleanMathForDisplay(q.body.explanation),
+                        MathText(
+                          q.body.explanation,
                           style: type.bodySmall,
                         ),
                       ],

@@ -135,9 +135,12 @@ class _Body extends ConsumerWidget {
             summary.valueOrNull ?? const {};
         LessonProgressSummary of(CurriculumLesson l) =>
             byLesson[l.id] ?? LessonProgressSummary.none;
-        final int completedCount = allLessons.where((l) => of(l).viewed).length;
-        final int exercisedCount =
-            allLessons.where((l) => of(l).exercisesDone).length;
+        // A chapter is finished when every lesson in it has been opened.
+        bool done(Chapter c) =>
+            c.lessons.isNotEmpty && c.lessons.every((l) => of(l).viewed);
+        final List<Chapter> withLessons =
+            chapterList.where((c) => c.lessons.isNotEmpty).toList();
+        final int finished = withLessons.where(done).length;
 
         return ListView(
           padding: const EdgeInsetsDirectional.fromSTEB(
@@ -152,31 +155,36 @@ class _Body extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    l10n.lessonsInSubject(allLessons.length),
+                    l10n.chaptersFinished(finished, withLessons.length),
                     style: context.dirasstyType.subheading,
                   ),
-                  const SizedBox(height: DirasstySpace.lg),
-                  _SummaryRow(
-                    label: l10n.lessonsCompleted,
-                    count: completedCount,
-                    total: allLessons.length,
+                  const SizedBox(height: DirasstySpace.sm),
+                  DirasstyProgressBar(
+                    value:
+                        withLessons.isEmpty ? 0 : finished / withLessons.length,
                     color: DirasstyColors.teal,
-                  ),
-                  const SizedBox(height: DirasstySpace.md),
-                  _SummaryRow(
-                    label: l10n.withExercisesDone,
-                    count: exercisedCount,
-                    total: allLessons.length,
-                    color: DirasstyColors.gold,
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: DirasstySpace.xl),
-            for (final Chapter chapter in chapterList) ...[
-              _ChapterCard(chapter: chapter, summaryOf: of),
-              const SizedBox(height: DirasstySpace.md),
-            ],
+            const SizedBox(height: DirasstySpace.lg),
+            DirasstyCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  for (final (int i, Chapter chapter)
+                      in withLessons.indexed) ...[
+                    if (i > 0) const Divider(height: 1),
+                    _ChapterRow(
+                      chapter: chapter,
+                      done: done(chapter),
+                      lessonsDone:
+                          chapter.lessons.where((l) => of(l).viewed).length,
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ],
         );
       },
@@ -184,135 +192,58 @@ class _Body extends ConsumerWidget {
   }
 }
 
-class _SummaryRow extends StatelessWidget {
-  const _SummaryRow({
-    required this.label,
-    required this.count,
-    required this.total,
-    required this.color,
+/// One chapter: ✓ "Terminé" when every lesson was opened, else an empty
+/// circle and "2/5 leçons". No lesson-by-lesson detail for parents.
+class _ChapterRow extends StatelessWidget {
+  const _ChapterRow({
+    required this.chapter,
+    required this.done,
+    required this.lessonsDone,
   });
 
-  final String label;
-  final int count;
-  final int total;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final DirasstyType type = context.dirasstyType;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(child: Text(label, style: type.bodySmall)),
-            Text(
-              '$count/$total',
-              textDirection: TextDirection.ltr,
-              style: type.label.copyWith(
-                color: DirasstyColors.text,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: DirasstySpace.xs),
-        DirasstyProgressBar(value: total > 0 ? count / total : 0, color: color),
-      ],
-    );
-  }
-}
-
-class _ChapterCard extends StatelessWidget {
-  const _ChapterCard({required this.chapter, required this.summaryOf});
-
   final Chapter chapter;
-  final LessonProgressSummary Function(CurriculumLesson) summaryOf;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    return DirasstyCard(
-      padding: EdgeInsets.zero,
-      child: Theme(
-        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-        child: ExpansionTile(
-          initiallyExpanded: chapter.num == 1,
-          shape: const Border(),
-          title: Text(
-            l10n.chapterTitle(chapter.num, chapter.title),
-            style: context.dirasstyType.subheading.copyWith(fontSize: 14),
-          ),
-          children: [
-            for (final CurriculumLesson lesson in chapter.lessons) ...[
-              const Divider(height: 1),
-              _LessonRow(lesson: lesson, summary: summaryOf(lesson)),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _LessonRow extends StatelessWidget {
-  const _LessonRow({required this.lesson, required this.summary});
-
-  final CurriculumLesson lesson;
-  final LessonProgressSummary summary;
+  final bool done;
+  final int lessonsDone;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final DirasstyType type = context.dirasstyType;
-    final (IconData icon, Color color, String label) = summary.exercisesDone
-        ? (
-            Icons.verified_rounded,
-            DirasstyColors.teal,
-            l10n.lessonStatusExercised(
-              (summary.mastery * 100).round(),
-              summary.attempts,
-            ),
-          )
-        : summary.viewed
-            ? (
-                Icons.check_circle_outline_rounded,
-                DirasstyColors.teal,
-                l10n.lessonStatusViewed,
-              )
-            : (
-                Icons.radio_button_unchecked_rounded,
-                DirasstyColors.idle,
-                l10n.lessonStatusNotStarted,
-              );
-
     return Padding(
       padding: const EdgeInsetsDirectional.symmetric(
         horizontal: DirasstySpace.lg,
         vertical: DirasstySpace.md,
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.only(top: 2),
-            child: Icon(icon, size: 20, color: color),
+          Icon(
+            done
+                ? Icons.check_circle_rounded
+                : Icons.radio_button_unchecked_rounded,
+            size: 24,
+            color: done ? DirasstyColors.teal : DirasstyColors.idle,
           ),
           const SizedBox(width: DirasstySpace.md),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${lesson.lessonNum}. ${lesson.lessonTitle}',
-                  style: type.subheading.copyWith(fontSize: 14),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  label,
-                  style: type.label.copyWith(fontWeight: FontWeight.w400),
-                ),
-              ],
+            child: Text(
+              l10n.chapterTitle(chapter.num, chapter.title),
+              style: type.subheading.copyWith(
+                fontSize: 14,
+                color: done ? DirasstyColors.ink : DirasstyColors.text,
+              ),
+            ),
+          ),
+          const SizedBox(width: DirasstySpace.sm),
+          Text(
+            done
+                ? l10n.chapterDone
+                : l10n.chapterLessonsProgress(
+                    lessonsDone,
+                    chapter.lessons.length,
+                  ),
+            style: type.label.copyWith(
+              color: done ? DirasstyColors.teal : DirasstyColors.textMuted,
+              fontWeight: done ? FontWeight.w700 : FontWeight.w400,
             ),
           ),
         ],

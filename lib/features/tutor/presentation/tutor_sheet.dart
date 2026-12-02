@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/tutor_reply.dart';
 import '../../../core/network/api_client.dart';
-import '../../../core/text/math_format.dart';
 import '../../../core/theme/dirassty_theme.dart';
 import '../../../core/widgets/dirassty/dirassty_widgets.dart';
+import '../../../core/widgets/math_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../ai_report/presentation/report_ai_button.dart';
 import '../../exercise/application/exercise_providers.dart';
@@ -366,20 +366,20 @@ class _ReplyView extends StatelessWidget {
           const SizedBox(height: DirasstySpace.xs),
         ],
         if (reply.reply.isNotEmpty)
-          Text(
-            '${reply.isHint ? '💡 ' : ''}${cleanMathForDisplay(reply.reply)}',
+          MathText(
+            '${reply.isHint ? '💡 ' : ''}${reply.reply}',
             style: body,
           ),
         for (final (int i, ({String work, String why}) s)
             in reply.steps.indexed) ...[
           const SizedBox(height: DirasstySpace.sm),
-          Text(
-            '${i + 1}. ${cleanMathForDisplay(s.work)}',
+          MathText(
+            '${i + 1}. ${s.work}',
             style: body.copyWith(fontWeight: FontWeight.w700),
           ),
           if (s.why.isNotEmpty)
-            Text(
-              '${l10n.tutorWhy} ${cleanMathForDisplay(s.why)}',
+            MathText(
+              '${l10n.tutorWhy} ${s.why}',
               style: type.label.copyWith(fontWeight: FontWeight.w400),
             ),
         ],
@@ -387,7 +387,11 @@ class _ReplyView extends StatelessWidget {
           const SizedBox(height: DirasstySpace.sm),
           Text(l10n.tutorFormulas, style: type.label),
           for (final String f in reply.formulas)
-            Text('• ${cleanMathForDisplay(f)}', style: body),
+            // A formula sent without dollars is still drawn as math.
+            MathText(
+              !f.contains(r'$') && f.contains(r'\') ? '• \$$f\$' : '• $f',
+              style: body,
+            ),
         ],
         if (reply.finalAnswer.isNotEmpty) ...[
           const SizedBox(height: DirasstySpace.sm),
@@ -398,8 +402,8 @@ class _ReplyView extends StatelessWidget {
               color: DirasstyColors.tealTint,
               borderRadius: DirasstyRadius.smallR,
             ),
-            child: Text(
-              '${l10n.tutorFinalAnswer} : ${cleanMathForDisplay(reply.finalAnswer)}',
+            child: MathText(
+              '${l10n.tutorFinalAnswer} : ${reply.finalAnswer}',
               style: body.copyWith(
                 fontWeight: FontWeight.w800,
                 color: DirasstyColors.tealDark,

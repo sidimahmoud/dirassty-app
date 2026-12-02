@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/text/math_format.dart';
 import '../../../../core/theme/dirassty_theme.dart';
 import '../../../../core/widgets/dirassty/dirassty_widgets.dart';
+import '../../../../core/widgets/math_text.dart';
 
 /// Building blocks shared by the lesson steps (design_handoff
 /// LessonConcept / WorkedExample / RevisionSheet).
@@ -35,8 +36,8 @@ class FormulaBox extends StatelessWidget {
           color: DirasstyColors.ivory,
           borderRadius: compact ? DirasstyRadius.smallR : DirasstyRadius.cardR,
         ),
-        child: Text(
-          cleanMathForDisplay(text),
+        child: MathText(
+          text,
           textAlign: compact ? TextAlign.start : TextAlign.center,
           style: (compact
                   ? type.subheading
@@ -199,8 +200,8 @@ class LessonText extends StatelessWidget {
   Widget build(BuildContext context) {
     final DirasstyType type = context.dirasstyType;
     final TextStyle base = small ? type.bodySmall : type.body;
-    return Text(
-      cleanMathForDisplay(text),
+    return MathText(
+      text,
       style: base.copyWith(
         color: muted ? DirasstyColors.textMuted : DirasstyColors.text,
         height: 1.55,

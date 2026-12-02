@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -257,20 +258,29 @@ class PushService {
     String? parentId,
     String? studentRowId,
   }) async {
+    final Map<String, dynamic> row = {
+      'token': token,
+      'platform':
+          defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
+      'parent_id': parentId,
+      'student_id': studentRowId,
+      'last_seen_at': DateTime.now().toIso8601String(),
+    };
     try {
+      final PackageInfo info = await PackageInfo.fromPlatform();
+      // Which app version this device runs (Admin → Utilisateurs, 094).
       await _client.from('device_tokens').upsert(
-        {
-          'token': token,
-          'platform':
-              defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
-          'parent_id': parentId,
-          'student_id': studentRowId,
-          'last_seen_at': DateTime.now().toIso8601String(),
-        },
+        {...row, 'app_version': '${info.version}+${info.buildNumber}'},
         onConflict: 'token',
       );
     } catch (_) {
-      // Best-effort — retried on the next launch.
+      try {
+        // Before migration 094 there's no app_version column: save the
+        // device anyway so push keeps working.
+        await _client.from('device_tokens').upsert(row, onConflict: 'token');
+      } catch (_) {
+        // Best-effort — retried on the next launch.
+      }
     }
   }
 }

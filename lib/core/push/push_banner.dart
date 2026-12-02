@@ -2,9 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../features/auth/application/app_auth_state.dart';
 import '../../features/auth/application/auth_providers.dart';
+import '../../features/group/application/group_providers.dart';
+import '../../features/help/application/help_providers.dart';
 import '../router/app_router.dart';
 import '../theme/dirassty_theme.dart';
 import '../widgets/dirassty/dirassty_context.dart';
@@ -50,6 +53,10 @@ class _PushBannerHostState extends ConsumerState<PushBannerHost> {
   }
 
   void _show(PushMessage m) {
+    // Something new arrived (Groupe message, teacher's answer…): refresh
+    // the unread counters (Home card, red dot on "Accueil").
+    ref.invalidate(groupUnreadProvider);
+    ref.invalidate(helpStatusProvider);
     if (m.title.isEmpty && m.body.isEmpty) return;
     _hide?.cancel();
     setState(() {
@@ -66,9 +73,24 @@ class _PushBannerHostState extends ConsumerState<PushBannerHost> {
   void _open(String? route) {
     final bool isParent =
         ref.read(appAuthStateProvider).valueOrNull is AppAuthParent;
-    ref
-        .read(goRouterProvider)
-        .go(PushService.routeFor(route, isParent: isParent));
+    final String target = PushService.routeFor(route, isParent: isParent);
+    final GoRouter router = ref.read(goRouterProvider);
+    // A tab (home, courses…) replaces the screen; anything else (Groupe,
+    // a question, a lesson) opens on top so Back returns where the
+    // student was.
+    const Set<String> tabs = {
+      '/home',
+      '/courses',
+      '/exams',
+      '/profile',
+      '/parent/home',
+      '/parent/subscriptions',
+    };
+    if (tabs.contains(target)) {
+      router.go(target);
+    } else {
+      router.push(target);
+    }
   }
 
   @override

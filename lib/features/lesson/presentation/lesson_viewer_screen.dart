@@ -16,6 +16,9 @@ import '../../../core/widgets/course_video_player.dart';
 import '../../../core/widgets/dirassty/dirassty_widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../courses/application/courses_providers.dart';
+import '../../help/application/help_providers.dart';
+import '../../help/data/help_models.dart';
+import '../../help/presentation/help_sheet.dart';
 import '../../home/presentation/student_home_screen.dart';
 import '../../progress/application/progress_providers.dart';
 import '../../student/application/student_providers.dart';
@@ -35,6 +38,12 @@ sealed class _LessonStep {
 final class _VideoStep extends _LessonStep {
   const _VideoStep(this.videos);
   final List<VideoBody> videos;
+}
+
+/// The lesson's PDF, read inside the app — first step of a lesson that
+/// has a PDF but no video.
+final class _PdfStep extends _LessonStep {
+  const _PdfStep();
 }
 
 /// A lesson with no structured concept sections (no authored content
@@ -62,17 +71,19 @@ final class _RevisionStep extends _LessonStep {
   final SummaryBody summary;
 }
 
-/// Video → Concept 1..n → Worked example → Revision sheet (then the QCM
+/// Video (or, without a video, the PDF) → Concept 1..n → Worked example →
+/// Revision sheet (then the QCM
 /// or the exercises), DESIGN_SPEC §4 "Lesson flow". Only what the lesson
 /// actually has: no written lesson → straight from the video to the
 /// practice. With nothing at all, a single "coming soon" step.
 List<_LessonStep> _buildSteps(
   ExplanationBody? body,
   List<VideoBody> videos,
-  SummaryBody? summary,
-) {
+  SummaryBody? summary, {
+  required bool hasPdf,
+}) {
   final List<_LessonStep> steps = [
-    if (videos.isNotEmpty) _VideoStep(videos),
+    if (videos.isNotEmpty) _VideoStep(videos) else if (hasPdf) const _PdfStep(),
   ];
   if (body == null || !body.hasContent) {
     // Nothing to read: skipped.
@@ -239,6 +250,9 @@ class _LessonViewerScreenState extends ConsumerState<LessonViewerScreen> {
     final AsyncValue<LessonPractice> practiceAsync =
         ref.watch(lessonPracticeProvider(widget.lessonId));
     final LessonPractice? practice = practiceAsync.valueOrNull;
+    final AsyncValue<LessonPdf?> pdfAsync =
+        ref.watch(lessonPdfProvider(widget.lessonId));
+    final bool hasPdf = pdfAsync.valueOrNull != null;
     final String? studentId = ref.watch(currentStudentProvider).valueOrNull?.id;
     final bool alreadyViewed = studentId != null &&
         (ref.watch(viewedLessonIdsProvider(studentId)).valueOrNull ?? const {})
@@ -271,6 +285,8 @@ class _LessonViewerScreenState extends ConsumerState<LessonViewerScreen> {
                   lesson: lessonData,
                   journeyIndex: null,
                   hasVideo: videos.isNotEmpty,
+                  hasPdfStep: videos.isEmpty && hasPdf,
+                  journeySteps: const [],
                   child: _LessonResumeView(
                     lesson: lessonData,
                     onRedo: () => setState(() => _resuming = true),
@@ -293,8 +309,14 @@ class _LessonViewerScreenState extends ConsumerState<LessonViewerScreen> {
                   !(body?.hasContent ?? false)) {
                 return const _LoadingBody();
               }
+              // Same for the PDF of a lesson without a video: it becomes
+              // the first step, so don't start before knowing.
+              if (videos.isEmpty && pdfAsync.isLoading && !pdfAsync.hasValue) {
+                return const _LoadingBody();
+              }
+              final bool pdfStep = videos.isEmpty && hasPdf;
               final List<_LessonStep> steps =
-                  _buildSteps(body, videos, summary);
+                  _buildSteps(body, videos, summary, hasPdf: hasPdf);
               final int index = _stepIndex.clamp(0, steps.length - 1);
               final _LessonStep step = steps[index];
               final bool isLast = index == steps.length - 1;
@@ -305,11 +327,14 @@ class _LessonViewerScreenState extends ConsumerState<LessonViewerScreen> {
               // no button, the student stays here.
               final bool nothingNext = isLast &&
                   (step is _VideoStep ||
+                      step is _PdfStep ||
                       (step is _DetailsStep && step.body == null)) &&
                   (practice == null
                       ? !practiceAsync.hasError
                       : nextRoute == null);
-              if (step is _VideoStep && nothingNext && practice != null) {
+              if ((step is _VideoStep || step is _PdfStep) &&
+                  nothingNext &&
+                  practice != null) {
                 _markVideoOnlyLessonRead();
               }
               final VoidCallback? goNext = nothingNext
@@ -327,11 +352,27 @@ class _LessonViewerScreenState extends ConsumerState<LessonViewerScreen> {
                               ? l10n.startQcm
                               : l10n.goToExercises;
 
+              // The top bar lists only what this lesson really has: Vidéo,
+              // Leçon (PDF or written lesson), QCM, Exercices.
+              final bool hasLessonPart = hasPdf || (body?.hasContent ?? false);
+              final List<String> journey = [
+                if (videos.isNotEmpty) l10n.journeyVideo,
+                if (hasLessonPart) l10n.journeyLesson,
+                if (practice?.hasQcm ?? false) l10n.journeyQcm,
+                if (practice?.hasOpenExercises ?? false) l10n.journeyExercises,
+              ];
+              final int journeyAt = step is _VideoStep
+                  ? 0
+                  : journey
+                      .indexOf(l10n.journeyLesson)
+                      .clamp(0, journey.length);
+
               return _LessonChrome(
                 lesson: lessonData,
-                journeyIndex:
-                    step is _VideoStep ? 0 : (videos.isNotEmpty ? 1 : 0),
+                journeyIndex: journey.length >= 2 ? journeyAt : null,
+                journeySteps: journey,
                 hasVideo: videos.isNotEmpty,
+                hasPdfStep: pdfStep,
                 child: AnimatedSwitcher(
                   duration: context.reduceMotion
                       ? Duration.zero
@@ -341,6 +382,12 @@ class _LessonViewerScreenState extends ConsumerState<LessonViewerScreen> {
                         key: const ValueKey('video'),
                         lesson: lessonData,
                         videos: vs,
+                        continueLabel: lastLabel ?? l10n.continueToLesson,
+                        onContinue: goNext,
+                      ),
+                    _PdfStep() => _PdfStepView(
+                        key: const ValueKey('pdf'),
+                        lessonId: lessonData.id,
                         continueLabel: lastLabel ?? l10n.continueToLesson,
                         onContinue: goNext,
                       ),
@@ -371,7 +418,7 @@ class _LessonViewerScreenState extends ConsumerState<LessonViewerScreen> {
                             (summary != null
                                 ? l10n.revisionSheet
                                 : l10n.continueAction),
-                        onReviewVideo: videos.isEmpty
+                        onReviewVideo: videos.isEmpty && !pdfStep
                             ? null
                             : () => setState(() => _stepIndex = 0),
                         onContinue: goNext!,
@@ -395,18 +442,28 @@ class _LessonViewerScreenState extends ConsumerState<LessonViewerScreen> {
 }
 
 /// Top of every lesson step: back button + "Chapter · Leçon n", then the
-/// Vidéo → Leçon → Exercices journey bar ([journeyIndex] null hides it).
+/// Vidéo → Leçon → QCM → Exercices journey bar, only the steps the lesson
+/// has ([journeyIndex] null hides it).
 class _LessonChrome extends StatelessWidget {
   const _LessonChrome({
     required this.lesson,
     required this.journeyIndex,
     required this.hasVideo,
     required this.child,
+    this.hasPdfStep = false,
+    this.journeySteps = const [],
   });
+
+  /// The steps shown in the top bar (only what the lesson has); hidden
+  /// with fewer than 2.
+  final List<String> journeySteps;
 
   final CurriculumLesson lesson;
   final int? journeyIndex;
   final bool hasVideo;
+
+  /// No video, but the PDF is the first step ("Cours PDF" in the bar).
+  final bool hasPdfStep;
   final Widget child;
 
   @override
@@ -422,6 +479,7 @@ class _LessonChrome extends StatelessWidget {
             0,
           ),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               IconButton(
                 onPressed: () => Navigator.of(context).maybePop(),
@@ -430,27 +488,32 @@ class _LessonChrome extends StatelessWidget {
                 tooltip: AppLocalizations.of(context).close,
               ),
               Expanded(
-                child: Text(
-                  l10n.lessonLabel(lesson.chapterTitle, lesson.lessonNum),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.dirasstyType.label.copyWith(fontSize: 14),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(top: 6),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.lessonLabel(lesson.chapterTitle, lesson.lessonNum),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.dirasstyType.label,
+                      ),
+                      Text(
+                        lesson.lessonTitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.dirasstyType.subheading,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              LessonPdfIconButton(lessonId: lesson.id),
-              // Dirassty AI explainer on this lesson's own content.
-              TextButton.icon(
-                onPressed: () => showTutorSheet(
-                  context,
-                  lessonId: lesson.id,
-                  lang: context.isArabicLocale ? 'ar' : 'fr',
-                ),
-                icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-                label: Text(l10n.askDirassty),
               ),
             ],
           ),
         ),
+        // Lesson tools, all the same pill style: Rafiq, a teacher, the PDF.
+        _LessonTools(lesson: lesson),
         if (journeyIndex != null)
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(
@@ -460,15 +523,11 @@ class _LessonChrome extends StatelessWidget {
               DirasstySpace.sm,
             ),
             child: JourneyBar(
-              steps: [
-                if (hasVideo) l10n.journeyVideo,
-                l10n.journeyLesson,
-                l10n.journeyExercises,
-              ],
+              steps: journeySteps,
               currentIndex: journeyIndex!,
-              activeIcon: hasVideo && journeyIndex == 0
+              activeIcon: journeyIndex == 0 && hasVideo
                   ? Icons.play_arrow_rounded
-                  : null,
+                  : (hasPdfStep ? Icons.picture_as_pdf_rounded : null),
             ),
           ),
         Expanded(child: child),
@@ -580,6 +639,15 @@ class _VideoStepViewState extends ConsumerState<_VideoStepView> {
                             .copyWith(color: DirasstyColors.textMuted),
                       ),
                     ],
+                    // The course PDF, highlighted so it's easy to find
+                    // next to the video.
+                    if (ref
+                            .watch(lessonPdfProvider(widget.lesson.id))
+                            .valueOrNull !=
+                        null) ...[
+                      const SizedBox(height: DirasstySpace.lg),
+                      LessonPdfCard(lessonId: widget.lesson.id),
+                    ],
                     _DownloadBlock(
                       video: video,
                       title: _titleOf(_current),
@@ -649,6 +717,72 @@ class _VideoStepViewState extends ConsumerState<_VideoStepView> {
                   child: DirasstyButton(
                     label: widget.continueLabel,
                     onPressed: widget.onContinue,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// First step of a lesson with a PDF but no video: the PDF pages right in
+/// the lesson (scroll, pinch to zoom), "Plein écran", and "Continuer".
+class _PdfStepView extends StatelessWidget {
+  const _PdfStepView({
+    required this.lessonId,
+    required this.continueLabel,
+    required this.onContinue,
+    super.key,
+  });
+
+  final String lessonId;
+  final String continueLabel;
+
+  /// Null when nothing follows the PDF: no button.
+  final VoidCallback? onContinue;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Column(
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: DirasstySpace.screen,
+            ),
+            child: ClipRRect(
+              borderRadius: DirasstyRadius.cardR,
+              child: LessonPdfViewer(lessonId: lessonId),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            DirasstySpace.screen,
+            DirasstySpace.sm,
+            DirasstySpace.screen,
+            DirasstySpace.lg,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: DirasstyButton(
+                  label: l10n.fullScreen,
+                  icon: Icons.fullscreen_rounded,
+                  variant: DirasstyButtonVariant.secondary,
+                  onPressed: () => openLessonPdfInApp(context, lessonId),
+                ),
+              ),
+              if (onContinue != null) ...[
+                const SizedBox(width: DirasstySpace.md),
+                Expanded(
+                  child: DirasstyButton(
+                    label: continueLabel,
+                    onPressed: onContinue,
                   ),
                 ),
               ],
@@ -1188,6 +1322,119 @@ class _MessageBody extends StatelessWidget {
         ),
         Expanded(child: Center(child: child)),
       ],
+    );
+  }
+}
+
+/// Under the lesson title: "✨ Rafiq" (AI explainer on this lesson),
+/// "Besoin d'aide ?" (Rafiq then a teacher — when open) and "PDF" (when
+/// the lesson has one), as equal pills in one scrollable row, so the title
+/// keeps the whole width.
+class _LessonTools extends ConsumerWidget {
+  const _LessonTools({required this.lesson});
+
+  final CurriculumLesson lesson;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final HelpStatus? help = ref.watch(helpStatusProvider).valueOrNull;
+    final bool hasPdf =
+        ref.watch(lessonPdfProvider(lesson.id)).valueOrNull != null;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        DirasstySpace.screen,
+        DirasstySpace.xs,
+        DirasstySpace.screen,
+        DirasstySpace.xs,
+      ),
+      child: Row(
+        children: [
+          _ToolPill(
+            icon: Icons.auto_awesome_rounded,
+            label: l10n.askDirassty,
+            filled: true,
+            onTap: () => showTutorSheet(
+              context,
+              lessonId: lesson.id,
+              lang: context.isArabicLocale ? 'ar' : 'fr',
+            ),
+          ),
+          if (help != null && help.enabled) ...[
+            const SizedBox(width: DirasstySpace.sm),
+            _ToolPill(
+              icon: Icons.support_agent_rounded,
+              label: l10n.helpTitle,
+              onTap: () => showHelpSheet(
+                context,
+                source: HelpSource.lesson,
+                lessonId: lesson.id,
+              ),
+            ),
+          ],
+          if (hasPdf) ...[
+            const SizedBox(width: DirasstySpace.sm),
+            _ToolPill(
+              icon: Icons.picture_as_pdf_rounded,
+              label: l10n.lessonPdfShort,
+              onTap: () => openLessonPdfInApp(context, lesson.id),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ToolPill extends StatelessWidget {
+  const _ToolPill({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.filled = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  /// Teal fill for the main tool (Rafiq); the others are outlined.
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color fg = filled ? Colors.white : DirasstyColors.teal;
+    return Material(
+      color: filled ? DirasstyColors.teal : DirasstyColors.tealTint,
+      shape: const StadiumBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 40),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: DirasstySpace.md,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 18, color: fg),
+                const SizedBox(width: DirasstySpace.xs),
+                Text(
+                  label,
+                  style: context.dirasstyType.label.copyWith(
+                    color: fg,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

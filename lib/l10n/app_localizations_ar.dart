@@ -389,7 +389,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statusViewed => 'تمت المشاهدة';
 
   @override
-  String get statusNotStarted => 'لم يبدأ';
+  String get statusNotStarted => 'جاهز للبدء';
 
   @override
   String download(Object size) {
@@ -2515,4 +2515,280 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notMe => 'لست أنا';
+
+  @override
+  String get lessonPdfShort => 'PDF';
+
+  @override
+  String get readLessonPdf => 'الدرس بصيغة PDF';
+
+  @override
+  String get readLessonPdfSub => 'اقرأ الدرس كاملًا داخل التطبيق';
+
+  @override
+  String pdfPageOf(int page, int total) {
+    return '$page / $total';
+  }
+
+  @override
+  String get journeyPdf => 'الدرس PDF';
+
+  @override
+  String get fullScreen => 'ملء الشاشة';
+
+  @override
+  String get helpTitle => 'تحتاج مساعدة؟';
+
+  @override
+  String get helpSubtitleLesson =>
+      'اطرح سؤالك: يجيب رفيق فورًا، ويتولى أستاذ الأمر عند الحاجة.';
+
+  @override
+  String get helpFaqTitle => 'أجاب عنه الأساتذة';
+
+  @override
+  String get helpAskLabel => 'سؤالك';
+
+  @override
+  String get helpAskHint => 'اكتب سؤالك هنا…';
+
+  @override
+  String get helpVoice => 'صوتي';
+
+  @override
+  String get helpPhoto => 'صورة';
+
+  @override
+  String helpRecordingTime(int seconds) {
+    return 'جارٍ التسجيل… $seconds ث';
+  }
+
+  @override
+  String get helpStop => 'إيقاف';
+
+  @override
+  String helpVoiceReady(int seconds) {
+    return 'رسالة صوتية · $seconds ث';
+  }
+
+  @override
+  String get helpSend => 'إرسال';
+
+  @override
+  String get helpSendToTeacher => 'إرسال مباشرة إلى الأستاذ';
+
+  @override
+  String helpQuotaLine(int count) {
+    return 'رفيق يجيب فورًا · الأستاذ: $count سؤال متبقٍ اليوم';
+  }
+
+  @override
+  String get helpThinking => 'رفيق يفكر…';
+
+  @override
+  String get helpDidItHelp => 'هل ساعدك ذلك؟';
+
+  @override
+  String get helpUnderstood => 'فهمت';
+
+  @override
+  String get helpAskTeacher => 'اسأل الأستاذ';
+
+  @override
+  String helpAskTeacherLeft(int count) {
+    return 'اسأل الأستاذ ($count متبقٍ)';
+  }
+
+  @override
+  String get helpSentTitle => 'سؤالك عند الأستاذ';
+
+  @override
+  String helpSentBody(int hours) {
+    return 'سيجيبك أستاذ خلال $hours ساعة. ستصلك إشعار.';
+  }
+
+  @override
+  String get helpRafiqCouldNot =>
+      'لم يتمكن رفيق من الإجابة عن هذا السؤال، لذا أُرسل مباشرة إلى أستاذ.';
+
+  @override
+  String get helpSubscribersOnly => 'الأسئلة للأساتذة مخصصة للمشتركين.';
+
+  @override
+  String get helpUnavailable => 'هذه الميزة قادمة قريبًا.';
+
+  @override
+  String get helpChooseSubject => 'المادة';
+
+  @override
+  String get helpEmpty => 'اكتب سؤالك أو سجّله أو صوّره.';
+
+  @override
+  String get helpMicDenied =>
+      'اسمح باستخدام الميكروفون من إعدادات الهاتف لتسجيل رسالة صوتية.';
+
+  @override
+  String get helpSendError => 'تعذّر الإرسال. تحقق من الاتصال وأعد المحاولة.';
+
+  @override
+  String get helpGreat => 'رائع! واصل هكذا.';
+
+  @override
+  String get helpSeeMyQuestions => 'عرض أسئلتي';
+
+  @override
+  String get myQuestionsTitle => 'أسئلتي';
+
+  @override
+  String get myQuestionsEmptyTitle => 'اطرح سؤالك الأول';
+
+  @override
+  String get myQuestionsEmptyBody =>
+      'رفيق والأساتذة يساعدونك في دروسك واختباراتك وتمارينك.';
+
+  @override
+  String get newQuestion => 'سؤال جديد';
+
+  @override
+  String get myQuestionsCardSub => 'أسئلتك لرفيق والأساتذة';
+
+  @override
+  String myQuestionsNewAnswers(int count) {
+    return '$count إجابة جديدة من أستاذ';
+  }
+
+  @override
+  String get helpStatusRafiq => 'أجاب رفيق';
+
+  @override
+  String get helpStatusResolved => 'تمت';
+
+  @override
+  String get helpStatusWithTeacher => 'عند الأستاذ';
+
+  @override
+  String get helpStatusAnswered => 'تمت الإجابة';
+
+  @override
+  String get helpStatusClosed => 'مغلق';
+
+  @override
+  String get helpVoiceMessage => 'رسالة صوتية';
+
+  @override
+  String get helpPhotoMessage => 'صورة';
+
+  @override
+  String get helpYou => 'أنت';
+
+  @override
+  String get helpRafiq => 'رفيق';
+
+  @override
+  String helpTeacherName(String name) {
+    return '$name · أستاذ';
+  }
+
+  @override
+  String get helpTeacherDefault => 'أستاذك';
+
+  @override
+  String get helpHelpful => 'ساعدني';
+
+  @override
+  String get helpThanks => 'شكرًا، تم التسجيل!';
+
+  @override
+  String get helpFollowUp => 'اطرح سؤالًا إضافيًا';
+
+  @override
+  String get helpFollowUpHint => 'سؤالك الإضافي…';
+
+  @override
+  String helpWaitingTeacher(int hours) {
+    return 'في انتظار إجابة الأستاذ (خلال $hours ساعة).';
+  }
+
+  @override
+  String helpTranscript(String text) {
+    return '« $text »';
+  }
+
+  @override
+  String get groupTitle => 'مجموعة قسمك';
+
+  @override
+  String get groupCardSub => 'إعلانات ودروس قسمك الجديدة';
+
+  @override
+  String groupUnread(int count) {
+    return '$count رسالة جديدة';
+  }
+
+  @override
+  String get groupEmptyTitle => 'لا شيء حاليًا';
+
+  @override
+  String get groupEmptyBody =>
+      'ستظهر هنا إعلانات الفريق والدروس الجديدة لقسمك.';
+
+  @override
+  String get groupNewLessons => 'درس جديد';
+
+  @override
+  String get groupTeam => 'فريق دراستي';
+
+  @override
+  String get groupOpenLesson => 'عرض الدرس';
+
+  @override
+  String appVersionLabel(String version) {
+    return 'الإصدار $version';
+  }
+
+  @override
+  String get groupHeaderSub => 'فريق دراستي · إعلانات القسم';
+
+  @override
+  String get groupOnlyTeam => 'فقط فريق دراستي يمكنه الكتابة في هذه المجموعة';
+
+  @override
+  String get groupToday => 'اليوم';
+
+  @override
+  String get groupYesterday => 'أمس';
+
+  @override
+  String get clockWrongTitle => 'تاريخ ووقت هاتفك غير مضبوطين';
+
+  @override
+  String get clockWrongBody =>
+      'يحتاج دراستي إلى التاريخ والوقت الصحيحين للحفاظ على تسجيل دخولك، وإلا فسيتم تسجيل خروجك مباشرة بعد الدخول.';
+
+  @override
+  String get clockWrongStepsIos =>
+      'الإعدادات ← عام ← التاريخ والوقت ← فعّل «الضبط تلقائيًا»';
+
+  @override
+  String get clockWrongStepsAndroid =>
+      'الإعدادات ← النظام ← التاريخ والوقت ← فعّل «التاريخ والوقت التلقائيان»';
+
+  @override
+  String get clockWrongRetry => 'صحّحت ذلك، أعد المحاولة';
+
+  @override
+  String get journeyQcm => 'اختبار';
+
+  @override
+  String chaptersFinished(int done, int total) {
+    return '$done / $total فصول مكتملة';
+  }
+
+  @override
+  String get chapterDone => 'مكتمل';
+
+  @override
+  String chapterLessonsProgress(int done, int total) {
+    return '$done/$total دروس';
+  }
 }

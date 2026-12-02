@@ -1,7 +1,7 @@
 name: dirassty
 description: "Dirassty — AI-powered bilingual learning app for Mauritanian students."
 publish_to: "none"
-version: 1.2.1+11
+version: 1.2.3+13
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
@@ -68,6 +68,9 @@ dependencies:
   sentry_flutter: ^9.0.0
   package_info_plus: ^9.0.1
   play_install_referrer: ^0.5.0
+  pdfx: ^2.11.1
+  record: ^7.2.0
+  flutter_math_fork: ^0.7.4
 
 dev_dependencies:
   flutter_test:

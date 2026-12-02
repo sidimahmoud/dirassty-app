@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/models/explanation_body.dart';
-import '../../../../core/text/math_format.dart';
 import '../../../../core/theme/dirassty_theme.dart';
 import '../../../../core/widgets/diagram_view.dart';
 import '../../../../core/widgets/dirassty/dirassty_widgets.dart';
+import '../../../../core/widgets/math_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'concept_check_card.dart';
 import 'lesson_blocks.dart';
@@ -99,8 +99,8 @@ class _ConceptStepViewState extends State<ConceptStepView> {
                       ),
                       const SizedBox(width: DirasstySpace.md),
                       Expanded(
-                        child: Text(
-                          cleanMathForDisplay(coreIdea),
+                        child: MathText(
+                          coreIdea,
                           style: type.subheading.copyWith(height: 1.45),
                         ),
                       ),

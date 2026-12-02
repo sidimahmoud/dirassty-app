@@ -14,12 +14,15 @@ import '../../../core/offline/offline_videos_controller.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/text/dirassty_dates.dart';
 import '../../../core/theme/dirassty_theme.dart';
+import '../../../core/widgets/app_version_label.dart';
 import '../../../core/widgets/dirassty/dirassty_widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/presentation/parent_login_screen.dart';
 import '../../courses/application/courses_providers.dart';
 import '../../focus/presentation/focus_blocked_dialog.dart';
+import '../../help/application/help_providers.dart';
+import '../../help/presentation/my_questions_screen.dart';
 // import '../../focus/presentation/focus_settings_screen.dart'; // next version
 import '../../home/presentation/widgets/student_tab_bar.dart';
 import '../../student/application/student_providers.dart';
@@ -175,6 +178,16 @@ class _ProfileBody extends ConsumerWidget {
                   showLanguagePickerSheet(context, ref);
                 },
               ),
+              if (ref.watch(helpStatusProvider).valueOrNull case final help?
+                  when help.enabled)
+                ProfileRow(
+                  icon: Icons.forum_outlined,
+                  title: l10n.myQuestionsTitle,
+                  subtitle: help.unreadAnswers > 0
+                      ? l10n.myQuestionsNewAnswers(help.unreadAnswers)
+                      : null,
+                  onTap: () => context.push(MyQuestionsScreen.path),
+                ),
               ProfileRow(
                 icon: Icons.download_for_offline_outlined,
                 title: l10n.myDownloads,
@@ -260,6 +273,7 @@ class _ProfileBody extends ConsumerWidget {
               ),
             ],
           ),
+          const AppVersionLabel(),
         ],
       ),
     );

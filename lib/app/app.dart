@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../core/analytics/app_analytics.dart';
 import '../core/analytics/install_attribution.dart';
+import '../core/clock/clock_check.dart';
 import '../core/i18n/app_lang.dart';
 import '../core/i18n/app_language_provider.dart';
 import '../core/layout/responsive.dart';
@@ -21,6 +23,8 @@ import '../features/auth/application/app_auth_state.dart';
 import '../features/auth/application/auth_providers.dart';
 import '../features/focus/application/focus_providers.dart';
 import '../features/focus/presentation/focus_mode_overlay.dart';
+import '../features/group/application/group_providers.dart';
+import '../features/help/application/help_providers.dart';
 import '../features/parent/application/parent_providers.dart';
 import '../features/student/application/student_providers.dart';
 import '../features/subscription/application/apple_iap_providers.dart';
@@ -45,11 +49,21 @@ class _DirasstyAppState extends ConsumerState<DirasstyApp>
     // Android: which tracking link (if any) brought this install.
     ref.read(installAttributionProvider).checkFirstLaunch();
     WidgetsBinding.instance.addObserver(this);
+    // Phone clock off → logins kept alive anyway (see SessionClockFix).
+    _clockFix = SessionClockFix(ref.read(supabaseClientProvider).auth)..start();
+    ref.listenManual<AsyncValue<Duration?>>(
+      clockSkewProvider,
+      (_, next) => _clockFix.setSkew(next.valueOrNull),
+      fireImmediately: true,
+    );
   }
+
+  late final SessionClockFix _clockFix;
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _clockFix.dispose();
     super.dispose();
   }
 
@@ -83,6 +97,12 @@ class _DirasstyAppState extends ConsumerState<DirasstyApp>
     ref.invalidate(subscriptionForStudentProvider);
     ref.invalidate(upcomingSubscriptionForStudentProvider);
     ref.invalidate(studentHasAccessProvider);
+    // Unread counters (red dot on "Accueil", Home cards): new Groupe
+    // messages and teacher answers posted while the app was in background.
+    ref.invalidate(groupUnreadProvider);
+    ref.invalidate(helpStatusProvider);
+    // The phone's date/time may have been fixed (or broken) meanwhile.
+    ref.invalidate(clockSkewProvider);
   }
 
   /// Registers this device for push notifications the moment a
@@ -151,22 +171,30 @@ class _DirasstyAppState extends ConsumerState<DirasstyApp>
     // iOS: Apple purchases are unlocked even when they finish after the
     // purchase screen closed, or at the next launch (StorePolicy).
     ref.listen(applePurchaseControllerProvider, (_, __) {});
+    final GoRouter router = ref.watch(goRouterProvider);
     return MaterialApp.router(
       title: 'Dirassty',
       debugShowCheckedModeBanner: false,
       // Design-handoff theme: Inter for French, Cairo for Arabic, same scale.
       theme: DirasstyTheme.light(lang.flutterLocale),
-      routerConfig: ref.watch(goRouterProvider),
+      // The router's parts one by one (same as routerConfig) so the Android
+      // back button goes through [_SafeBackButtonDispatcher].
+      routerDelegate: router.routerDelegate,
+      routeInformationParser: router.routeInformationParser,
+      routeInformationProvider: router.routeInformationProvider,
+      backButtonDispatcher: _backButtonDispatcher,
       // The single point that makes every screen tablet/iPad-friendly —
       // see ResponsiveShell's doc comment. A no-op on phone widths.
       builder: (context, child) => ScreenCaptureGuard(
         child: SplashOverlay(
-          child: UpdateGate(
-            child: PushBannerHost(
-              child: FocusModeOverlay(
-                child: ResponsiveShell(
-                  child: SystemNavigationInset(
-                    child: child ?? const SizedBox.shrink(),
+          child: ClockSkewGuard(
+            child: UpdateGate(
+              child: PushBannerHost(
+                child: FocusModeOverlay(
+                  child: ResponsiveShell(
+                    child: SystemNavigationInset(
+                      child: child ?? const SizedBox.shrink(),
+                    ),
                   ),
                 ),
               ),
@@ -187,5 +215,24 @@ class _DirasstyAppState extends ConsumerState<DirasstyApp>
       // strings move over as they're redesigned.
       localizationsDelegates: AppLocalizations.localizationsDelegates,
     );
+  }
+}
+
+/// One per app: the back-button dispatcher must outlive rebuilds.
+final _SafeBackButtonDispatcher _backButtonDispatcher =
+    _SafeBackButtonDispatcher();
+
+/// Android back button: go_router 14 throws "Bad state: No element" when
+/// it's pressed while the router has no page yet (app start, a redirect
+/// still resolving — Sentry: GoRouterDelegate._findCurrentNavigator). That
+/// moment is ignored instead of crashing; every other press works as before.
+class _SafeBackButtonDispatcher extends RootBackButtonDispatcher {
+  @override
+  Future<bool> didPopRoute() async {
+    try {
+      return await super.didPopRoute();
+    } on StateError {
+      return true;
+    }
   }
 }

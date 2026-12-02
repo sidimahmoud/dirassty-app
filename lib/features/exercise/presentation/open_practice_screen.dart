@@ -6,12 +6,15 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../core/models/open_exercise_correction.dart';
 import '../../../core/models/video_body.dart';
-import '../../../core/text/math_format.dart';
 import '../../../core/theme/dirassty_theme.dart';
 import '../../../core/widgets/diagram_view.dart';
 import '../../../core/widgets/dirassty/dirassty_widgets.dart';
+import '../../../core/widgets/math_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../courses/application/courses_providers.dart';
+import '../../help/application/help_providers.dart';
+import '../../help/data/help_models.dart';
+import '../../help/presentation/help_sheet.dart';
 import '../../lesson/application/lesson_providers.dart';
 import '../../tutor/presentation/rafiq_chip.dart';
 import '../../tutor/presentation/tutor_sheet.dart';
@@ -387,8 +390,8 @@ class _ActiveViewState extends ConsumerState<_ActiveView> {
                 ContentLanguage.of(
                   state.activeBody.question,
                   child: Builder(
-                    builder: (context) => Text(
-                      cleanMathForDisplay(state.activeBody.question),
+                    builder: (context) => MathText(
+                      state.activeBody.question,
                       style: context.dirasstyType.body.copyWith(
                         height: 1.55,
                         fontWeight: FontWeight.w600,
@@ -463,8 +466,8 @@ class _ActiveViewState extends ConsumerState<_ActiveView> {
                             child: ContentLanguage.of(
                               state.activeBody.question,
                               child: Builder(
-                                builder: (context) => Text(
-                                  cleanMathForDisplay(hint),
+                                builder: (context) => MathText(
+                                  hint,
                                   style: context.dirasstyType.bodySmall
                                       .copyWith(color: DirasstyColors.text),
                                 ),
@@ -476,6 +479,31 @@ class _ActiveViewState extends ConsumerState<_ActiveView> {
                 ],
               ),
             ),
+          // "Besoin d'aide ?" — Rafiq, then a teacher (shown when open).
+          Consumer(
+            builder: (context, ref, _) {
+              final HelpStatus? help =
+                  ref.watch(helpStatusProvider).valueOrNull;
+              if (help == null || !help.enabled) {
+                return const SizedBox.shrink();
+              }
+              return Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton.icon(
+                  onPressed: () => showHelpSheet(
+                    context,
+                    source: HelpSource.exercise,
+                    lessonId: widget.lessonId,
+                    // A saved exercise only (not an AI follow-up one).
+                    contentId:
+                        state.generatedToken == null ? state.activeId : null,
+                  ),
+                  icon: const Icon(Icons.support_agent_rounded, size: 18),
+                  label: Text(l10n.helpTitle),
+                ),
+              );
+            },
+          ),
         ],
       ),
     );
@@ -732,7 +760,7 @@ class _ActiveViewState extends ConsumerState<_ActiveView> {
           PhotoRetakeCard(issues: c.imageIssues, onRetake: _retry),
           if (c.whatWasRight.isNotEmpty) ...[
             const SizedBox(height: DirasstySpace.md),
-            Text(cleanMathForDisplay(c.whatWasRight), style: type.bodySmall),
+            MathText(c.whatWasRight, style: type.bodySmall),
           ],
         ],
       );

@@ -248,18 +248,31 @@ class OfflineVideoStore {
     final OfflineVideo? video = index.remove(url);
     if (video == null) return;
     final File file = File('${(await _directory()).path}/${video.fileName}');
-    if (await file.exists()) await file.delete();
+    await _deleteQuietly(file);
     await _writeIndex(index);
   }
 
   /// Removes every downloaded file and forgets the owner/access window.
   Future<void> deleteAll() async {
     final Directory dir = await _directory();
-    if (await dir.exists()) await dir.delete(recursive: true);
+    await _deleteQuietly(dir, recursive: true);
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.remove(_indexKey);
     await prefs.remove(_ownerKey);
     await prefs.remove(_accessUntilKey);
+  }
+
+  /// Deletes [entity] if it's there. Two clean-ups can run at once (sign
+  /// out + another account's check): "already gone" is not an error.
+  Future<void> _deleteQuietly(
+    FileSystemEntity entity, {
+    bool recursive = false,
+  }) async {
+    try {
+      if (await entity.exists()) await entity.delete(recursive: recursive);
+    } on FileSystemException {
+      // Already deleted by the other run.
+    }
   }
 
   String _fileNameFor(String url) {

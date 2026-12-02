@@ -10,11 +10,15 @@ class DirasstyTabItem {
     required this.label,
     required this.icon,
     required this.activeIcon,
+    this.badge = false,
   });
 
   final String label;
   final IconData icon;
   final IconData activeIcon;
+
+  /// A red dot on the icon: something new behind this tab.
+  final bool badge;
 }
 
 /// Bottom tab bar: white, top line border, 84 high including the bottom
@@ -37,6 +41,7 @@ class DirasstyTabBar extends StatelessWidget {
     required int currentIndex,
     required ValueChanged<int> onTap,
     Key? key,
+    bool homeBadge = false,
   }) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return DirasstyTabBar(
@@ -48,6 +53,7 @@ class DirasstyTabBar extends StatelessWidget {
           label: l10n.tabHome,
           icon: Icons.home_outlined,
           activeIcon: Icons.home_rounded,
+          badge: homeBadge,
         ),
         DirasstyTabItem(
           label: l10n.tabSubjects,
@@ -136,14 +142,19 @@ class DirasstyTabBar extends StatelessWidget {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
-                              i == currentIndex
-                                  ? items[i].activeIcon
-                                  : items[i].icon,
-                              size: DirasstySize.iconDefault,
-                              color: i == currentIndex
-                                  ? activeColor
-                                  : DirasstyColors.textMuted,
+                            Badge(
+                              isLabelVisible: items[i].badge,
+                              smallSize: 9,
+                              backgroundColor: DirasstyColors.error,
+                              child: Icon(
+                                i == currentIndex
+                                    ? items[i].activeIcon
+                                    : items[i].icon,
+                                size: DirasstySize.iconDefault,
+                                color: i == currentIndex
+                                    ? activeColor
+                                    : DirasstyColors.textMuted,
+                              ),
                             ),
                             const SizedBox(height: DirasstySpace.xs),
                             Text(

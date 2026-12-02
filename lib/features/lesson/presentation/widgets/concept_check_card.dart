@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/models/explanation_body.dart';
-import '../../../../core/text/math_format.dart';
 import '../../../../core/theme/dirassty_theme.dart';
 import '../../../../core/widgets/dirassty/dirassty_widgets.dart';
+import '../../../../core/widgets/math_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'lesson_blocks.dart';
 
@@ -63,8 +63,8 @@ class _ConceptCheckCardState extends State<ConceptCheckCard> {
       label: l10n.checkUnderstanding,
       labelColor: DirasstyColors.tealDark,
       children: [
-        Text(
-          cleanMathForDisplay(widget.check.question),
+        MathText(
+          widget.check.question,
           style: type.subheading,
         ),
         const SizedBox(height: DirasstySpace.md),
@@ -249,8 +249,8 @@ class AnswerOption extends StatelessWidget {
                     ),
                     const SizedBox(width: DirasstySpace.md),
                     Expanded(
-                      child: Text(
-                        cleanMathForDisplay(label),
+                      child: MathText(
+                        label,
                         style: type.body.copyWith(
                           color: state == AnswerState.disabled
                               ? DirasstyColors.textMuted

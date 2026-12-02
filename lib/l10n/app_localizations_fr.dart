@@ -403,7 +403,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get statusViewed => 'Vue';
 
   @override
-  String get statusNotStarted => 'Non commencée';
+  String get statusNotStarted => 'Prête à commencer';
 
   @override
   String download(Object size) {
@@ -2578,4 +2578,283 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notMe => 'Ce n\'est pas moi';
+
+  @override
+  String get lessonPdfShort => 'PDF';
+
+  @override
+  String get readLessonPdf => 'Le cours en PDF';
+
+  @override
+  String get readLessonPdfSub => 'Lis le cours complet dans l\'application';
+
+  @override
+  String pdfPageOf(int page, int total) {
+    return '$page / $total';
+  }
+
+  @override
+  String get journeyPdf => 'Cours PDF';
+
+  @override
+  String get fullScreen => 'Plein écran';
+
+  @override
+  String get helpTitle => 'Besoin d\'aide ?';
+
+  @override
+  String get helpSubtitleLesson =>
+      'Pose ta question : Rafiq répond tout de suite, un prof prend le relais si besoin.';
+
+  @override
+  String get helpFaqTitle => 'Déjà répondu par les profs';
+
+  @override
+  String get helpAskLabel => 'Ta question';
+
+  @override
+  String get helpAskHint => 'Écris ta question ici…';
+
+  @override
+  String get helpVoice => 'Vocal';
+
+  @override
+  String get helpPhoto => 'Photo';
+
+  @override
+  String helpRecordingTime(int seconds) {
+    return 'Enregistrement… $seconds s';
+  }
+
+  @override
+  String get helpStop => 'Arrêter';
+
+  @override
+  String helpVoiceReady(int seconds) {
+    return 'Vocal · $seconds s';
+  }
+
+  @override
+  String get helpSend => 'Envoyer';
+
+  @override
+  String get helpSendToTeacher => 'Envoyer directement au prof';
+
+  @override
+  String helpQuotaLine(int count) {
+    return 'Rafiq répond tout de suite · Prof : $count question(s) restante(s) aujourd\'hui';
+  }
+
+  @override
+  String get helpThinking => 'Rafiq réfléchit…';
+
+  @override
+  String get helpDidItHelp => 'Ça t\'a aidé ?';
+
+  @override
+  String get helpUnderstood => 'J\'ai compris';
+
+  @override
+  String get helpAskTeacher => 'Demander au prof';
+
+  @override
+  String helpAskTeacherLeft(int count) {
+    return 'Demander au prof ($count restante(s))';
+  }
+
+  @override
+  String get helpSentTitle => 'Ta question est chez le prof';
+
+  @override
+  String helpSentBody(int hours) {
+    return 'Un prof te répond sous $hours h. Tu recevras une notification.';
+  }
+
+  @override
+  String get helpRafiqCouldNot =>
+      'Rafiq n\'a pas pu répondre à celle-ci, alors elle part directement chez un prof.';
+
+  @override
+  String get helpSubscribersOnly =>
+      'Les questions aux profs sont réservées aux abonnés.';
+
+  @override
+  String get helpUnavailable => 'Cette fonctionnalité arrive bientôt.';
+
+  @override
+  String get helpChooseSubject => 'Matière';
+
+  @override
+  String get helpEmpty => 'Écris, enregistre ou photographie ta question.';
+
+  @override
+  String get helpMicDenied =>
+      'Autorise le micro dans les réglages du téléphone pour enregistrer un vocal.';
+
+  @override
+  String get helpSendError =>
+      'Envoi impossible. Vérifie ta connexion et réessaie.';
+
+  @override
+  String get helpGreat => 'Super ! Continue comme ça.';
+
+  @override
+  String get helpSeeMyQuestions => 'Voir mes questions';
+
+  @override
+  String get myQuestionsTitle => 'Mes questions';
+
+  @override
+  String get myQuestionsEmptyTitle => 'Pose ta première question';
+
+  @override
+  String get myQuestionsEmptyBody =>
+      'Rafiq et les profs t\'aident sur tes leçons, tes QCM et tes exercices.';
+
+  @override
+  String get newQuestion => 'Nouvelle question';
+
+  @override
+  String get myQuestionsCardSub => 'Tes questions à Rafiq et aux profs';
+
+  @override
+  String myQuestionsNewAnswers(int count) {
+    return '$count nouvelle(s) réponse(s) d\'un prof';
+  }
+
+  @override
+  String get helpStatusRafiq => 'Rafiq a répondu';
+
+  @override
+  String get helpStatusResolved => 'Réglée';
+
+  @override
+  String get helpStatusWithTeacher => 'Chez le prof';
+
+  @override
+  String get helpStatusAnswered => 'Répondu';
+
+  @override
+  String get helpStatusClosed => 'Fermée';
+
+  @override
+  String get helpVoiceMessage => 'Message vocal';
+
+  @override
+  String get helpPhotoMessage => 'Photo';
+
+  @override
+  String get helpYou => 'Toi';
+
+  @override
+  String get helpRafiq => 'Rafiq';
+
+  @override
+  String helpTeacherName(String name) {
+    return '$name · prof';
+  }
+
+  @override
+  String get helpTeacherDefault => 'Ton prof';
+
+  @override
+  String get helpHelpful => 'Ça m\'a aidé';
+
+  @override
+  String get helpThanks => 'Merci, c\'est noté !';
+
+  @override
+  String get helpFollowUp => 'Poser une question complémentaire';
+
+  @override
+  String get helpFollowUpHint => 'Ta question complémentaire…';
+
+  @override
+  String helpWaitingTeacher(int hours) {
+    return 'En attente de la réponse du prof (sous $hours h).';
+  }
+
+  @override
+  String helpTranscript(String text) {
+    return '« $text »';
+  }
+
+  @override
+  String get groupTitle => 'Groupe de ta classe';
+
+  @override
+  String get groupCardSub => 'Annonces et nouvelles leçons de ta classe';
+
+  @override
+  String groupUnread(int count) {
+    return '$count nouveau(x) message(s)';
+  }
+
+  @override
+  String get groupEmptyTitle => 'Rien pour l\'instant';
+
+  @override
+  String get groupEmptyBody =>
+      'Les annonces de l\'équipe et les nouvelles leçons de ta classe apparaîtront ici.';
+
+  @override
+  String get groupNewLessons => 'Nouvelle leçon';
+
+  @override
+  String get groupTeam => 'L\'équipe Dirassty';
+
+  @override
+  String get groupOpenLesson => 'Voir la leçon';
+
+  @override
+  String appVersionLabel(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get groupHeaderSub => 'Équipe Dirassty · annonces de la classe';
+
+  @override
+  String get groupOnlyTeam =>
+      'Seule l\'équipe Dirassty peut écrire dans ce groupe';
+
+  @override
+  String get groupToday => 'Aujourd\'hui';
+
+  @override
+  String get groupYesterday => 'Hier';
+
+  @override
+  String get clockWrongTitle => 'L\'heure de ton téléphone n\'est pas à jour';
+
+  @override
+  String get clockWrongBody =>
+      'Dirassty a besoin de la bonne date et de la bonne heure pour garder ta connexion. Sinon tu es déconnecté juste après t\'être connecté.';
+
+  @override
+  String get clockWrongStepsIos =>
+      'Réglages → Général → Date et heure → active « Réglage automatique »';
+
+  @override
+  String get clockWrongStepsAndroid =>
+      'Paramètres → Système → Date et heure → active « Date et heure automatiques »';
+
+  @override
+  String get clockWrongRetry => 'J\'ai corrigé, réessayer';
+
+  @override
+  String get journeyQcm => 'QCM';
+
+  @override
+  String chaptersFinished(int done, int total) {
+    return '$done / $total chapitres terminés';
+  }
+
+  @override
+  String get chapterDone => 'Terminé';
+
+  @override
+  String chapterLessonsProgress(int done, int total) {
+    return '$done/$total leçons';
+  }
 }

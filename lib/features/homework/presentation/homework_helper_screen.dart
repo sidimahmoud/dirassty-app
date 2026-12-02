@@ -10,6 +10,7 @@ import '../../../core/text/math_format.dart';
 import '../../../core/theme/dirassty_theme.dart';
 import '../../../core/widgets/diagram_view.dart';
 import '../../../core/widgets/dirassty/dirassty_widgets.dart';
+import '../../../core/widgets/math_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../ai_report/presentation/report_ai_button.dart';
 import '../../student/application/student_providers.dart';
@@ -347,8 +348,8 @@ class _ResultViewState extends ConsumerState<_ResultView> {
                 .split(RegExp(r'\n\s*\n'))
                 .where((p) => p.trim().isNotEmpty)) ...[
               _AiBubble(
-                child: Text(
-                  cleanMathForDisplay(para.trim()),
+                child: MathText(
+                  para.trim(),
                   style: type.bodySmall.copyWith(color: DirasstyColors.text),
                 ),
               ),
@@ -455,8 +456,8 @@ class _StepCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: DirasstySpace.xs),
-          Text(
-            cleanMathForDisplay(text),
+          MathText(
+            text,
             style: type.body.copyWith(fontSize: 15),
           ),
         ],
@@ -523,8 +524,8 @@ class _FullAnswer extends StatelessWidget {
           ),
           if (full != null) ...[
             const SizedBox(height: DirasstySpace.sm),
-            Text(
-              cleanMathForDisplay(full),
+            MathText(
+              full,
               style: type.bodySmall
                   .copyWith(color: DirasstyColors.text, height: 1.6),
             ),
@@ -548,8 +549,8 @@ class _FullAnswer extends StatelessWidget {
                     ),
                     const SizedBox(height: DirasstySpace.xs),
                   ],
-                  Text(
-                    cleanMathForDisplay(finalAnswer!.trim()),
+                  MathText(
+                    finalAnswer!.trim(),
                     style: type.subheading
                         .copyWith(color: DirasstyColors.tealDark),
                   ),

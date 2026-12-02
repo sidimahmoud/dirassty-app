@@ -4,6 +4,8 @@
          picking uses the system Photo Picker on modern Android and needs no
          storage permission. -->
     <uses-permission android:name="android.permission.CAMERA"/>
+    <!-- Voice questions to Rafiq / the teacher ("Besoin d'aide ?"). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <!-- Android 13+: push notifications need the user's permission
          (asked by PushService at sign-in). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>

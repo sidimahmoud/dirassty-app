@@ -809,7 +809,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusNotStarted.
   ///
   /// In fr, this message translates to:
-  /// **'Non commencée'**
+  /// **'Prête à commencer'**
   String get statusNotStarted;
 
   /// No description provided for @download.
@@ -4567,6 +4567,486 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ce n\'est pas moi'**
   String get notMe;
+
+  /// No description provided for @lessonPdfShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'PDF'**
+  String get lessonPdfShort;
+
+  /// No description provided for @readLessonPdf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le cours en PDF'**
+  String get readLessonPdf;
+
+  /// No description provided for @readLessonPdfSub.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lis le cours complet dans l\'application'**
+  String get readLessonPdfSub;
+
+  /// No description provided for @pdfPageOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'{page} / {total}'**
+  String pdfPageOf(int page, int total);
+
+  /// No description provided for @journeyPdf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cours PDF'**
+  String get journeyPdf;
+
+  /// No description provided for @fullScreen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plein écran'**
+  String get fullScreen;
+
+  /// No description provided for @helpTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Besoin d\'aide ?'**
+  String get helpTitle;
+
+  /// No description provided for @helpSubtitleLesson.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pose ta question : Rafiq répond tout de suite, un prof prend le relais si besoin.'**
+  String get helpSubtitleLesson;
+
+  /// No description provided for @helpFaqTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà répondu par les profs'**
+  String get helpFaqTitle;
+
+  /// No description provided for @helpAskLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ta question'**
+  String get helpAskLabel;
+
+  /// No description provided for @helpAskHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écris ta question ici…'**
+  String get helpAskHint;
+
+  /// No description provided for @helpVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vocal'**
+  String get helpVoice;
+
+  /// No description provided for @helpPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo'**
+  String get helpPhoto;
+
+  /// No description provided for @helpRecordingTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrement… {seconds} s'**
+  String helpRecordingTime(int seconds);
+
+  /// No description provided for @helpStop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrêter'**
+  String get helpStop;
+
+  /// No description provided for @helpVoiceReady.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vocal · {seconds} s'**
+  String helpVoiceReady(int seconds);
+
+  /// No description provided for @helpSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer'**
+  String get helpSend;
+
+  /// No description provided for @helpSendToTeacher.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer directement au prof'**
+  String get helpSendToTeacher;
+
+  /// No description provided for @helpQuotaLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rafiq répond tout de suite · Prof : {count} question(s) restante(s) aujourd\'hui'**
+  String helpQuotaLine(int count);
+
+  /// No description provided for @helpThinking.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rafiq réfléchit…'**
+  String get helpThinking;
+
+  /// No description provided for @helpDidItHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ça t\'a aidé ?'**
+  String get helpDidItHelp;
+
+  /// No description provided for @helpUnderstood.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai compris'**
+  String get helpUnderstood;
+
+  /// No description provided for @helpAskTeacher.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demander au prof'**
+  String get helpAskTeacher;
+
+  /// No description provided for @helpAskTeacherLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demander au prof ({count} restante(s))'**
+  String helpAskTeacherLeft(int count);
+
+  /// No description provided for @helpSentTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ta question est chez le prof'**
+  String get helpSentTitle;
+
+  /// No description provided for @helpSentBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un prof te répond sous {hours} h. Tu recevras une notification.'**
+  String helpSentBody(int hours);
+
+  /// No description provided for @helpRafiqCouldNot.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rafiq n\'a pas pu répondre à celle-ci, alors elle part directement chez un prof.'**
+  String get helpRafiqCouldNot;
+
+  /// No description provided for @helpSubscribersOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les questions aux profs sont réservées aux abonnés.'**
+  String get helpSubscribersOnly;
+
+  /// No description provided for @helpUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette fonctionnalité arrive bientôt.'**
+  String get helpUnavailable;
+
+  /// No description provided for @helpChooseSubject.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matière'**
+  String get helpChooseSubject;
+
+  /// No description provided for @helpEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écris, enregistre ou photographie ta question.'**
+  String get helpEmpty;
+
+  /// No description provided for @helpMicDenied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorise le micro dans les réglages du téléphone pour enregistrer un vocal.'**
+  String get helpMicDenied;
+
+  /// No description provided for @helpSendError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi impossible. Vérifie ta connexion et réessaie.'**
+  String get helpSendError;
+
+  /// No description provided for @helpGreat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Super ! Continue comme ça.'**
+  String get helpGreat;
+
+  /// No description provided for @helpSeeMyQuestions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir mes questions'**
+  String get helpSeeMyQuestions;
+
+  /// No description provided for @myQuestionsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes questions'**
+  String get myQuestionsTitle;
+
+  /// No description provided for @myQuestionsEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pose ta première question'**
+  String get myQuestionsEmptyTitle;
+
+  /// No description provided for @myQuestionsEmptyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rafiq et les profs t\'aident sur tes leçons, tes QCM et tes exercices.'**
+  String get myQuestionsEmptyBody;
+
+  /// No description provided for @newQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle question'**
+  String get newQuestion;
+
+  /// No description provided for @myQuestionsCardSub.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tes questions à Rafiq et aux profs'**
+  String get myQuestionsCardSub;
+
+  /// No description provided for @myQuestionsNewAnswers.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} nouvelle(s) réponse(s) d\'un prof'**
+  String myQuestionsNewAnswers(int count);
+
+  /// No description provided for @helpStatusRafiq.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rafiq a répondu'**
+  String get helpStatusRafiq;
+
+  /// No description provided for @helpStatusResolved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglée'**
+  String get helpStatusResolved;
+
+  /// No description provided for @helpStatusWithTeacher.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chez le prof'**
+  String get helpStatusWithTeacher;
+
+  /// No description provided for @helpStatusAnswered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répondu'**
+  String get helpStatusAnswered;
+
+  /// No description provided for @helpStatusClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermée'**
+  String get helpStatusClosed;
+
+  /// No description provided for @helpVoiceMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message vocal'**
+  String get helpVoiceMessage;
+
+  /// No description provided for @helpPhotoMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo'**
+  String get helpPhotoMessage;
+
+  /// No description provided for @helpYou.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toi'**
+  String get helpYou;
+
+  /// No description provided for @helpRafiq.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rafiq'**
+  String get helpRafiq;
+
+  /// No description provided for @helpTeacherName.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} · prof'**
+  String helpTeacherName(String name);
+
+  /// No description provided for @helpTeacherDefault.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ton prof'**
+  String get helpTeacherDefault;
+
+  /// No description provided for @helpHelpful.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ça m\'a aidé'**
+  String get helpHelpful;
+
+  /// No description provided for @helpThanks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci, c\'est noté !'**
+  String get helpThanks;
+
+  /// No description provided for @helpFollowUp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Poser une question complémentaire'**
+  String get helpFollowUp;
+
+  /// No description provided for @helpFollowUpHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ta question complémentaire…'**
+  String get helpFollowUpHint;
+
+  /// No description provided for @helpWaitingTeacher.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de la réponse du prof (sous {hours} h).'**
+  String helpWaitingTeacher(int hours);
+
+  /// No description provided for @helpTranscript.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {text} »'**
+  String helpTranscript(String text);
+
+  /// No description provided for @groupTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Groupe de ta classe'**
+  String get groupTitle;
+
+  /// No description provided for @groupCardSub.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annonces et nouvelles leçons de ta classe'**
+  String get groupCardSub;
+
+  /// No description provided for @groupUnread.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} nouveau(x) message(s)'**
+  String groupUnread(int count);
+
+  /// No description provided for @groupEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien pour l\'instant'**
+  String get groupEmptyTitle;
+
+  /// No description provided for @groupEmptyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les annonces de l\'équipe et les nouvelles leçons de ta classe apparaîtront ici.'**
+  String get groupEmptyBody;
+
+  /// No description provided for @groupNewLessons.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle leçon'**
+  String get groupNewLessons;
+
+  /// No description provided for @groupTeam.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'équipe Dirassty'**
+  String get groupTeam;
+
+  /// No description provided for @groupOpenLesson.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir la leçon'**
+  String get groupOpenLesson;
+
+  /// No description provided for @appVersionLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Version {version}'**
+  String appVersionLabel(String version);
+
+  /// No description provided for @groupHeaderSub.
+  ///
+  /// In fr, this message translates to:
+  /// **'Équipe Dirassty · annonces de la classe'**
+  String get groupHeaderSub;
+
+  /// No description provided for @groupOnlyTeam.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seule l\'équipe Dirassty peut écrire dans ce groupe'**
+  String get groupOnlyTeam;
+
+  /// No description provided for @groupToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aujourd\'hui'**
+  String get groupToday;
+
+  /// No description provided for @groupYesterday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hier'**
+  String get groupYesterday;
+
+  /// No description provided for @clockWrongTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'heure de ton téléphone n\'est pas à jour'**
+  String get clockWrongTitle;
+
+  /// No description provided for @clockWrongBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dirassty a besoin de la bonne date et de la bonne heure pour garder ta connexion. Sinon tu es déconnecté juste après t\'être connecté.'**
+  String get clockWrongBody;
+
+  /// No description provided for @clockWrongStepsIos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages → Général → Date et heure → active « Réglage automatique »'**
+  String get clockWrongStepsIos;
+
+  /// No description provided for @clockWrongStepsAndroid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paramètres → Système → Date et heure → active « Date et heure automatiques »'**
+  String get clockWrongStepsAndroid;
+
+  /// No description provided for @clockWrongRetry.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai corrigé, réessayer'**
+  String get clockWrongRetry;
+
+  /// No description provided for @journeyQcm.
+  ///
+  /// In fr, this message translates to:
+  /// **'QCM'**
+  String get journeyQcm;
+
+  /// No description provided for @chaptersFinished.
+  ///
+  /// In fr, this message translates to:
+  /// **'{done} / {total} chapitres terminés'**
+  String chaptersFinished(int done, int total);
+
+  /// No description provided for @chapterDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminé'**
+  String get chapterDone;
+
+  /// No description provided for @chapterLessonsProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'{done}/{total} leçons'**
+  String chapterLessonsProgress(int done, int total);
 }
 
 class _AppLocalizationsDelegate

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/models/open_exercise_correction.dart';
-import '../../../../core/text/math_format.dart';
 import '../../../../core/theme/dirassty_theme.dart';
 import '../../../../core/widgets/dirassty/dirassty_widgets.dart';
+import '../../../../core/widgets/math_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../ai_report/presentation/report_ai_button.dart';
 
@@ -371,15 +371,15 @@ class _MistakeRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (mistake.step.isNotEmpty)
-                    Text(
-                      cleanMathForDisplay(mistake.step),
+                    MathText(
+                      mistake.step,
                       style: type.label.copyWith(
                         color: DirasstyColors.text,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                  Text(
-                    cleanMathForDisplay(mistake.issue),
+                  MathText(
+                    mistake.issue,
                     style: type.bodySmall.copyWith(color: DirasstyColors.text),
                   ),
                 ],
@@ -445,8 +445,8 @@ class _SolutionStep extends StatelessWidget {
                   top: 2,
                   bottom: last ? 0 : DirasstySpace.md,
                 ),
-                child: Text(
-                  cleanMathForDisplay(text),
+                child: MathText(
+                  text,
                   style: type.bodySmall
                       .copyWith(color: DirasstyColors.text, height: 1.5),
                 ),
@@ -562,8 +562,8 @@ class _Body extends StatelessWidget {
   final TextDirection dir;
 
   @override
-  Widget build(BuildContext context) => Text(
-        cleanMathForDisplay(text),
+  Widget build(BuildContext context) => MathText(
+        text,
         textDirection: dir,
         style: context.dirasstyType.bodySmall
             .copyWith(color: DirasstyColors.text, height: 1.5),

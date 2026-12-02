@@ -32,6 +32,8 @@
 		<false/>
 		<key>NSCameraUsageDescription</key>
 		<string>Dirassty utilise la caméra pour que tu prennes en photo tes exercices et devoirs, afin que Rafiq t'aide à les résoudre.</string>
+		<key>NSMicrophoneUsageDescription</key>
+		<string>Dirassty utilise le micro pour que tu enregistres ta question en vocal pour Rafiq ou ton professeur.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
 		<string>Dirassty accède aux photos que tu choisis pour que Rafiq analyse un exercice ou un devoir.</string>
 		<key>UIApplicationSceneManifest</key>

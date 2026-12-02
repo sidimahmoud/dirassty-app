@@ -8,6 +8,7 @@ import '../../../core/i18n/app_language_provider.dart';
 import '../../../core/i18n/widgets/language_picker.dart';
 import '../../../core/models/parent.dart';
 import '../../../core/theme/dirassty_theme.dart';
+import '../../../core/widgets/app_version_label.dart';
 import '../../../core/widgets/dirassty/dirassty_widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/application/auth_providers.dart';
@@ -184,6 +185,7 @@ class _ParentProfileBody extends ConsumerWidget {
             ),
           ],
         ),
+        const AppVersionLabel(),
       ],
     );
   }

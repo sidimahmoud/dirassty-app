@@ -90,9 +90,10 @@ final class QcmSessionController extends StateNotifier<QcmSessionState> {
             correct: correct,
           );
     });
-    // A failed write (no connection) mustn't block the ones after it.
+    // A failed write (no connection) mustn't block the ones after it, nor
+    // surface as an error: the answer still counts in this session.
     _masteryWrites = write.catchError((Object _) {});
-    await write;
+    await _masteryWrites;
   }
 
   void toggleHint() {

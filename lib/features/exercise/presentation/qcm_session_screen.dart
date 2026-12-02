@@ -11,8 +11,12 @@ import '../../../core/text/math_format.dart';
 import '../../../core/theme/dirassty_theme.dart';
 import '../../../core/widgets/diagram_view.dart';
 import '../../../core/widgets/dirassty/dirassty_widgets.dart';
+import '../../../core/widgets/math_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../courses/application/courses_providers.dart';
+import '../../help/application/help_providers.dart';
+import '../../help/data/help_models.dart';
+import '../../help/presentation/help_sheet.dart';
 import '../../home/presentation/student_home_screen.dart';
 import '../../lesson/presentation/widgets/concept_check_card.dart';
 import '../../student/application/student_providers.dart';
@@ -239,6 +243,15 @@ class _QcmSessionScreenState extends ConsumerState<QcmSessionScreen> {
                 _FeedbackCard(
                   correct: correct,
                   explanation: body.explanation,
+                  onAskHelp: correct
+                      ? null
+                      : () => showHelpSheet(
+                            context,
+                            source: HelpSource.qcm,
+                            lessonId: widget.lessonId,
+                            contentId: state.current.id,
+                            chosen: state.selectedChoice,
+                          ),
                   contentArabic: isArabicText(
                     '${body.question} ${body.choices.join(' ')}',
                   ),
@@ -277,8 +290,8 @@ class _QcmSessionScreenState extends ConsumerState<QcmSessionScreen> {
   ) {
     final DirasstyType type = context.dirasstyType;
     return [
-      Text(
-        cleanMathForDisplay(body.question),
+      MathText(
+        body.question,
         style: type.title.copyWith(height: 1.3),
       ),
       if (body.diagram != null) ...[
@@ -294,8 +307,8 @@ class _QcmSessionScreenState extends ConsumerState<QcmSessionScreen> {
               color: DirasstyColors.goldTint,
               borderRadius: DirasstyRadius.cardR,
             ),
-            child: Text(
-              cleanMathForDisplay(body.hint),
+            child: MathText(
+              body.hint,
               style: type.bodySmall.copyWith(color: DirasstyColors.text),
             ),
           )
@@ -330,7 +343,11 @@ class _FeedbackCard extends StatelessWidget {
     required this.explanation,
     required this.contentArabic,
     required this.xp,
+    this.onAskHelp,
   });
+
+  /// "Besoin d'aide ?" on a wrong answer (shown when the feature is open).
+  final VoidCallback? onAskHelp;
 
   final bool correct;
   final String explanation;
@@ -395,14 +412,32 @@ class _FeedbackCard extends StatelessWidget {
               ContentLanguage(
                 arabic: contentArabic,
                 child: Builder(
-                  builder: (context) => Text(
-                    cleanMathForDisplay(explanation),
+                  builder: (context) => MathText(
+                    explanation,
                     style: context.dirasstyType.bodySmall
                         .copyWith(color: DirasstyColors.text),
                   ),
                 ),
               ),
             ],
+            if (onAskHelp != null)
+              Consumer(
+                builder: (context, ref, _) {
+                  final HelpStatus? help =
+                      ref.watch(helpStatusProvider).valueOrNull;
+                  if (help == null || !help.enabled) {
+                    return const SizedBox.shrink();
+                  }
+                  return Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      onPressed: onAskHelp,
+                      icon: const Icon(Icons.support_agent_rounded, size: 18),
+                      label: Text(l10n.helpTitle),
+                    ),
+                  );
+                },
+              ),
           ],
         ),
       ),
@@ -554,8 +589,8 @@ class _ResultView extends ConsumerWidget {
                       ContentLanguage.of(
                         m.exercise.body.question,
                         child: Builder(
-                          builder: (context) => Text(
-                            cleanMathForDisplay(m.exercise.body.question),
+                          builder: (context) => MathText(
+                            m.exercise.body.question,
                             style: context.dirasstyType.subheading,
                           ),
                         ),
@@ -582,8 +617,8 @@ class _ResultView extends ConsumerWidget {
                         ContentLanguage.of(
                           m.exercise.body.question,
                           child: Builder(
-                            builder: (context) => Text(
-                              cleanMathForDisplay(m.exercise.body.explanation),
+                            builder: (context) => MathText(
+                              m.exercise.body.explanation,
                               style: context.dirasstyType.bodySmall,
                             ),
                           ),

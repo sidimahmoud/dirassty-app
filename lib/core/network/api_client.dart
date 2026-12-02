@@ -44,6 +44,13 @@ class ApiClient {
     return token == null ? const {} : {'Authorization': 'Bearer $token'};
   }
 
+  Future<Map<String, dynamic>> getJson(String path) async {
+    final http.Response response = await _client
+        .get(Uri.parse('${ApiConfig.baseUrl}$path'), headers: _auth())
+        .timeout(_timeout);
+    return _decode(response);
+  }
+
   Future<Map<String, dynamic>> postJson(
     String path,
     Map<String, dynamic> body,
@@ -58,11 +65,13 @@ class ApiClient {
     return _decode(response);
   }
 
-  /// Multipart POST — [files] are sent under the field name `images`.
+  /// Multipart POST — [files] are sent under the field name `images`;
+  /// [audio], when given, under `audio` (a voice note).
   Future<Map<String, dynamic>> postMultipart(
     String path, {
     required Map<String, String> fields,
     required List<({Uint8List bytes, String filename})> files,
+    ({Uint8List bytes, String filename})? audio,
   }) async {
     final http.MultipartRequest request =
         http.MultipartRequest('POST', Uri.parse('${ApiConfig.baseUrl}$path'))
@@ -74,6 +83,15 @@ class ApiClient {
           'images',
           f.bytes,
           filename: f.filename,
+        ),
+      );
+    }
+    if (audio != null) {
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          'audio',
+          audio.bytes,
+          filename: audio.filename,
         ),
       );
     }

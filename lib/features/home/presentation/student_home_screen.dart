@@ -20,6 +20,10 @@ import '../../courses/presentation/courses_screen.dart';
 import '../../courses/presentation/subject_detail_screen.dart';
 import '../../exams/application/exam_providers.dart';
 import '../../exams/presentation/exam_intro_screen.dart';
+import '../../group/application/group_providers.dart';
+import '../../group/presentation/group_screen.dart';
+import '../../help/application/help_providers.dart';
+import '../../help/presentation/my_questions_screen.dart';
 import '../../homework/presentation/homework_helper_screen.dart';
 import '../../profile/presentation/downloads_screen.dart';
 import '../../progress/application/progress_providers.dart';
@@ -94,19 +98,25 @@ class _HomeBody extends ConsumerWidget {
         ref.refresh(studentStatsProvider(student.id).future),
         ref.refresh(subjectsWithMasteryProvider.future),
         ref.refresh(examsByStudentProvider(student.id).future),
+        ref.refresh(groupUnreadProvider.future),
+        ref.refresh(helpStatusProvider.future),
       ]),
       child: ListView(
         padding: EdgeInsetsDirectional.fromSTEB(
           DirasstySpace.screen,
-          MediaQuery.paddingOf(context).top + DirasstySpace.lg,
+          MediaQuery.paddingOf(context).top + DirasstySpace.md,
           DirasstySpace.screen,
           DirasstySpace.xl,
         ),
         children: [
           _Header(student: student),
-          const SizedBox(height: DirasstySpace.xl),
+          const SizedBox(height: DirasstySpace.md),
           _LevelCard(xpTotal: student.xpTotal),
-          const SizedBox(height: DirasstySpace.xl),
+          // The class's announcements (team messages, new lessons).
+          const GroupHomeCard(
+            padding: EdgeInsetsDirectional.only(top: DirasstySpace.md),
+          ),
+          const SizedBox(height: DirasstySpace.lg),
           _SectionTitle(
             title: l10n.mySubjects,
             trailing: TextButton(
@@ -127,7 +137,7 @@ class _HomeBody extends ConsumerWidget {
                   )
                 : SubjectGrid(subjects: list.take(4).toList()),
           ),
-          const SizedBox(height: DirasstySpace.xl),
+          const SizedBox(height: DirasstySpace.lg),
           _SectionTitle(
             title: l10n.myWeek,
             trailing: Text(
@@ -139,7 +149,7 @@ class _HomeBody extends ConsumerWidget {
               style: type.label.copyWith(fontWeight: FontWeight.w400),
             ),
           ),
-          const SizedBox(height: DirasstySpace.md),
+          const SizedBox(height: DirasstySpace.sm),
           stats.when(
             loading: () => const _GridSkeleton(height: 96),
             error: (_, __) => ErrorState(
@@ -148,12 +158,15 @@ class _HomeBody extends ConsumerWidget {
             data: (s) => _WeekStats(week: s.week),
           ),
           if (nextExam != null) ...[
-            const SizedBox(height: DirasstySpace.xl),
+            const SizedBox(height: DirasstySpace.lg),
             _ExamCard(exam: nextExam),
           ],
-          const SizedBox(height: DirasstySpace.lg),
+          const MyQuestionsEntryCard(
+            padding: EdgeInsetsDirectional.only(top: DirasstySpace.md),
+          ),
+          const SizedBox(height: DirasstySpace.md),
           const _HelperCard(),
-          const SizedBox(height: DirasstySpace.lg),
+          const SizedBox(height: DirasstySpace.md),
           const WhatsAppHelpCard(),
         ],
       ),
@@ -244,32 +257,39 @@ class _LevelCard extends StatelessWidget {
     final int next = nextLevelXp(xpTotal);
     final int remaining = (next - xpTotal).clamp(0, next);
 
+    // One slim line: badge · level · XP bar · XP (the "next level" hint
+    // is the bar's tooltip / screen-reader label).
     return DirasstyCard(
-      variant: DirasstyCardVariant.shadow,
-      padding: const EdgeInsetsDirectional.all(DirasstySpace.screen),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: DirasstySpace.md,
+        vertical: DirasstySpace.sm,
+      ),
+      child: Row(
         children: [
-          Row(
-            children: [
-              LevelBadge(level: level, semanticLabel: l10n.level(level)),
-              const SizedBox(width: 10),
-              Expanded(child: Text(l10n.level(level), style: type.subheading)),
-              Text(
-                l10n.xpOfTotal(xpTotal, next),
-                style: type.subheading.copyWith(fontSize: 14),
-                textDirection: TextDirection.ltr,
-              ),
-            ],
+          LevelBadge(
+            level: level,
+            size: 30,
+            semanticLabel: l10n.level(level),
           ),
-          const SizedBox(height: DirasstySpace.md),
-          XpBar(value: levelProgress(xpTotal)),
-          const SizedBox(height: DirasstySpace.sm),
+          const SizedBox(width: DirasstySpace.sm),
           Text(
-            remaining == 0
-                ? l10n.level(level)
-                : l10n.xpToNext(remaining, level + 1),
-            style: type.label.copyWith(fontWeight: FontWeight.w400),
+            l10n.level(level),
+            style: type.subheading.copyWith(fontSize: 14),
+          ),
+          const SizedBox(width: DirasstySpace.md),
+          Expanded(
+            child: Tooltip(
+              message: remaining == 0
+                  ? l10n.level(level)
+                  : l10n.xpToNext(remaining, level + 1),
+              child: XpBar(value: levelProgress(xpTotal)),
+            ),
+          ),
+          const SizedBox(width: DirasstySpace.md),
+          Text(
+            l10n.xpOfTotal(xpTotal, next),
+            style: type.label.copyWith(fontWeight: FontWeight.w700),
+            textDirection: TextDirection.ltr,
           ),
         ],
       ),

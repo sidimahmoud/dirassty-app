@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/models/explanation_body.dart';
@@ -45,6 +47,11 @@ class LessonRepository {
   /// Short-lived (10 min) download link for [pdf] — private bucket
   /// `lesson-pdfs`; Storage only signs it for a student allowed to open
   /// the lesson (subscription / trial / free first lesson).
+  /// The PDF's bytes, for the in-app reader (private bucket, same access
+  /// rule as the download link — storage policy of migration 084).
+  Future<Uint8List> lessonPdfBytes(LessonPdf pdf) =>
+      _client.storage.from('lesson-pdfs').download(pdf.path);
+
   Future<String> lessonPdfDownloadUrl(LessonPdf pdf) async {
     final String url = await _client.storage
         .from('lesson-pdfs')

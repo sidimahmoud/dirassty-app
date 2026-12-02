@@ -2,6 +2,7 @@
 /// Import this one file from screens instead of the individual widgets.
 library;
 
+export 'back_or_home_button.dart';
 export 'badges.dart';
 export 'content_language.dart';
 export 'dirassty_button.dart';

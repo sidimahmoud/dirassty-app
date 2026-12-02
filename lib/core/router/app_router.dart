@@ -21,6 +21,9 @@ import '../../features/exams/presentation/exams_list_screen.dart';
 import '../../features/exercise/presentation/open_practice_screen.dart';
 import '../../features/exercise/presentation/qcm_session_screen.dart';
 import '../../features/focus/presentation/focus_settings_screen.dart';
+import '../../features/group/presentation/group_screen.dart';
+import '../../features/help/presentation/my_questions_screen.dart';
+import '../../features/help/presentation/question_detail_screen.dart';
 import '../../features/home/presentation/student_home_screen.dart';
 import '../../features/homework/presentation/homework_helper_screen.dart';
 import '../../features/lesson/presentation/lesson_viewer_screen.dart';
@@ -156,6 +159,23 @@ final Provider<GoRouter> goRouterProvider = Provider((ref) {
         builder: (context, state) => CaptureProtected(
           child:
               OpenPracticeScreen(lessonId: state.pathParameters['lessonId']!),
+        ),
+      ),
+      GoRoute(
+        path: GroupScreen.path,
+        name: GroupScreen.name,
+        builder: (context, state) => const GroupScreen(),
+      ),
+      GoRoute(
+        path: MyQuestionsScreen.path,
+        name: MyQuestionsScreen.name,
+        builder: (context, state) => const MyQuestionsScreen(),
+      ),
+      GoRoute(
+        path: QuestionDetailScreen.path,
+        name: QuestionDetailScreen.name,
+        builder: (context, state) => QuestionDetailScreen(
+          questionId: state.pathParameters['questionId']!,
         ),
       ),
       GoRoute(
@@ -310,6 +330,10 @@ bool _isStudentPath(String location) {
       location == ExamsListScreen.path ||
       location.startsWith('/exam/') ||
       location.startsWith('/profile') ||
+      // "Mes questions" and a question (docs/teacher-questions.md).
+      location == GroupScreen.path ||
+      location == MyQuestionsScreen.path ||
+      location.startsWith('/questions/') ||
       location == SubscriptionLockedScreen.path ||
       // A self-registered student (no parent account) subscribes for
       // themselves through the same flow a parent uses for their
